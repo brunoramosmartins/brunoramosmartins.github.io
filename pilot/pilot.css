@@ -50,8 +50,9 @@ th { font-weight: 600; vertical-align: bottom; }
 /* === Case study === */
 .case {
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 0 56px;
+  grid-template-columns: minmax(0, 760px) 210px;
+  justify-content: space-between;
+  gap: 0 48px;
   max-width: 1100px;
   margin: 0 auto;
   padding: 40px 24px 96px;
@@ -79,8 +80,19 @@ th { font-weight: 600; vertical-align: bottom; }
 .numbers dt { margin-top: 6px; font-size: 0.875rem; line-height: 1.4; color: var(--color-text-secondary); }
 .numbers-note { margin-top: 10px; }
 
-.toc { position: sticky; top: calc(var(--header-height) + 24px); max-height: calc(100vh - var(--header-height) - 48px); overflow-y: auto; align-self: start; margin-top: 48px; font-size: 0.8125rem; line-height: 1.45; }
-.toc summary { padding: 4px 0; font-weight: 500; cursor: pointer; }
+/* On the right, as in the articles. It comes first in the HTML, so that it is
+   above the text on small screens. */
+.toc, .body { grid-row: 3; }
+.body { grid-column: 1; }
+.toc { grid-column: 2; position: sticky; top: calc(var(--header-height) + 24px); max-height: calc(100vh - var(--header-height) - 48px); overflow-y: auto; align-self: start; margin-top: 48px; font-size: 0.8125rem; line-height: 1.45; }
+.toc summary {
+  padding: 4px 0;
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
 .toc summary:focus-visible { outline-offset: -2px; }
 .article-toc__list { position: relative; margin: 12px 0; border-left: 1px solid var(--color-border); }
 .toc a { display: block; padding: 5px 0; text-decoration: none; }
