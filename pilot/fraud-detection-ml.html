@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="A fraud model gives every transaction a score. A threshold decides which ones
+to stop. Choosing that threshold by cost, instead of using the default 0.5, cuts
+the expected loss by 56%.">
+  <title>The default fraud threshold costs more than twice as much — Bruno Ramos Martins</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Serif:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/layout.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="pilot.css">
+  <noscript><style>.toc { display: none; }</style></noscript>
+</head>
+<body class="pilot" id="top">
+  <a href="#main-content" class="skip-link">Skip to content</a>
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="container container--wide">
+      <a href="../index.html" class="site-logo">Bruno Ramos Martins</a>
+      <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="site-nav">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="site-nav" class="site-nav" aria-label="Main navigation">
+        <a href="../index.html">Home</a>
+        <a href="./" class="active">Projects</a>
+        <a href="../articles.html">Articles</a>
+        <a href="../til.html">TIL</a>
+        <a href="../resume.html">Resume</a>
+        <a href="../about.html">About</a>
+      </nav>
+    </div>
+  </header>
+  <main class="site-main" id="main-content">
+    <div class="case">
+      <header class="case-head">
+        <p class="back"><a href="./">← All projects</a></p>
+        <h1>The default fraud threshold costs more than twice as much</h1>
+        <p class="lede">A fraud model gives every transaction a score. A threshold decides which ones
+to stop. Choosing that threshold by cost, instead of using the default 0.5, cuts
+the expected loss by 56%.</p>
+        <p class="meta">Machine learning&nbsp;· LightGBM&nbsp;· IEEE-CIS data&nbsp;· 2026</p>
+      </header>
+      <section class="numbers" aria-label="Key numbers">
+        <dl>
+        <div><dt>expected loss at threshold 0.003</dt><dd>$175K</dd></div>
+        <div><dt>expected loss at the default 0.5</dt><dd>$400K</dd></div>
+        <div><dt>less loss (95% CI 52&#8288;–&#8288;61%)</dt><dd>56%</dd></div>
+        <div><dt>of legitimate transactions flagged, up from 0.3%</dt><dd>13.8%</dd></div>
+        </dl>
+        <p class="numbers-note">Validation set: 118,108 transactions over 42 days, with 4,064 frauds.</p>
+      </section>
+      <aside class="toc article-toc" aria-label="On this page">
+        <details open>
+          <summary>On this page</summary>
+          <ul class="article-toc__list" id="article-toc-list"></ul>
+        </details>
+        <a class="to-top" href="#top">Back to top</a>
+      </aside>
+      <script>
+        if (matchMedia("(max-width: 860px)").matches)
+          document.querySelector(".toc details").open = false;
+      </script>
+      <article class="body article-prose">
+      <section class="s-missing-a-fraud-costs-30-times-more-than-a-false-alarm">
+<h2 id="missing-a-fraud-costs-30-times-more-than-a-false-alarm">Missing a fraud costs 30 times more than a false alarm</h2>
+<p>There are two ways to be wrong. If the model misses a fraud, the loss is the
+value of the transaction: $150 on average. If it flags a good transaction,
+someone has to review it. This project assumes that a review costs $5.</p>
+<p>A threshold of 0.5 treats both errors as equal. They are not.</p>
+      </section>
+      <section class="s-a-lower-threshold-cuts-the-loss-by-more-than-half">
+<h2 id="a-lower-threshold-cuts-the-loss-by-more-than-half">A lower threshold cuts the loss by more than half</h2>
+<figure><picture><source media="(max-width: 600px)" srcset="img/loss_curve.narrow.light.svg" width="342" height="490"><img src="img/loss_curve.wide.light.svg" width="720" height="470" alt="Expected loss by alert threshold. At 0.003 the model loses $175K, against $400K at the default 0.5, but it flags 13.8% of legitimate transactions instead of 0.3%."></picture></figure>
+<p>At 0.5, the model misses 2,262 of the 4,064 frauds. At 0.003, it misses 625.</p>
+<p>A threshold of 0.003 looks extreme, but the score is not a probability. Among
+transactions that score just above it, about 1 in 30 is a fraud. That is close
+to the break-even point when a fraud costs 30 times more than a review.</p>
+      </section>
+      <section class="s-the-price-is-more-false-alarms">
+<h2 id="the-price-is-more-false-alarms">The price is more false alarms</h2>
+<p>The lower threshold flags 455 transactions per day, against 51 at the default.
+For each fraud it catches, it also stops between four and five good
+transactions.</p>
+<p>This is a business choice, not a technical one. A team that cannot review 455
+alerts per day needs a higher threshold.</p>
+      </section>
+      <section class="s-the-best-threshold-depends-on-the-cost-of-a-review">
+<h2 id="the-best-threshold-depends-on-the-cost-of-a-review">The best threshold depends on the cost of a review</h2>
+<p>The $5 is an assumption, and it matters. If the review costs more, the best
+threshold goes up and the gain gets smaller:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Cost of a false alarm</th>
+<th>Best threshold</th>
+<th>Less loss than at 0.5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$1</td>
+<td>0.001 or lower</td>
+<td>77%</td>
+</tr>
+<tr>
+<td><strong>$5</strong></td>
+<td><strong>0.003</strong></td>
+<td><strong>56%</strong></td>
+</tr>
+<tr>
+<td>$10</td>
+<td>0.01</td>
+<td>43%</td>
+</tr>
+<tr>
+<td>$20</td>
+<td>0.02</td>
+<td>28%</td>
+</tr>
+<tr>
+<td>$50</td>
+<td>0.09</td>
+<td>11%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each threshold in this table was chosen on the same 42 days it is measured on.</p>
+<p>If the threshold stays at 0.003 and a review costs more than about $20, the
+default 0.5 becomes the better choice.</p>
+      </section>
+      <section class="s-how-i-measured-it">
+<h2 id="how-i-measured-it">How I measured it</h2>
+<ul>
+<li><strong>Split by time.</strong> The model learned from the oldest 80% of the transactions.
+  All numbers here come from the most recent 20%.</li>
+<li><strong>Interval.</strong> I resampled whole days 10,000 times, because transactions from
+  the same day are not independent.</li>
+<li><strong>Check on the threshold.</strong> I chose the threshold on the first 21 days and
+  tested it on the next 21. Against approving everything, it cut the loss by
+  71.2%. The full period gives 71.3%.</li>
+</ul>
+      </section>
+      <section class="s-limitations">
+<h2 id="limitations">Limitations</h2>
+<ul>
+<li><strong>The costs are assumed.</strong> They do not come from a real bank.</li>
+<li><strong>One dataset, one period.</strong> The interval covers the variation between days.
+  It does not cover new types of fraud or a retrained model.
+  In related tests, gains measured on this period got smaller on later data.</li>
+<li><strong>Some features may know too much.</strong> A few counts in the dataset may include
+  information that is not available at the moment of the purchase. If so, the
+  real result would be worse.</li>
+<li><strong>Not a production system.</strong> Monitoring and retraining are simulations.</li>
+</ul>
+<p><a href="https://github.com/brunoramosmartins/fraud-detection-ml/blob/main/docs/13_model_limitations.md">All seven limitations</a></p>
+      </section>
+      <section class="s-next">
+<h2 id="next">Next</h2>
+<ul>
+<li><a class="primary" href="https://github.com/brunoramosmartins/fraud-detection-ml">See the code on GitHub</a></li>
+<li><a href="../posts/not-all-errors-cost-the-same.html">Read the article: Not All Errors Cost the Same</a></li>
+<li><a href="./">Back to all projects</a></li>
+</ul>
+      </section>
+        <p class="end"><a class="to-top" href="#top">Back to top</a></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container container--wide">
+      <span class="footer-copy">© 2026 Bruno Ramos Martins</span>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="https://github.com/brunoramosmartins">GitHub</a>
+        <a href="https://www.linkedin.com/in/bruno-ramos-martins-22a6a61a0/">LinkedIn</a>
+        <a href="../about.html">About</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="../assets/js/navigation.js" defer></script>
+  <script src="../assets/js/articleToc.js" defer></script>
+  <script src="../assets/js/readingProgress.js" defer></script>
+</body>
+</html>
